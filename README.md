@@ -42,15 +42,13 @@ remains → `analysis`; if an *unsupported* claim remains → `hot_take`; if not
   (`prelabel` column); **every guess was reviewed and corrected** — see AI Usage.
 - **Final dataset:** `data/labeled.csv` (single file; the pipeline splits 70/15/15).
 
-**Label distribution:** `FILL AFTER LABELING` — run
-`python scripts/dataset_stats.py data/labeled.csv` and paste the counts here. Target: no
-class >70%, each ≥20%.
+**Label distribution** (207 labeled r/nba comments; no class >70%, each ≥20% ✅):
 
 | label | count | % |
 |---|---|---|
-| analysis | _ | _ |
-| hot_take | _ | _ |
-| reaction | _ | _ |
+| analysis | 64 | 30.9% |
+| hot_take | 51 | 24.6% |
+| reaction | 92 | 44.4% |
 
 ### Three genuinely difficult examples (and what I decided)
 *(Fill from your annotation notes — see planning.md §3 for the decision rules.)*
@@ -171,7 +169,7 @@ python scripts/prelabel.py
 # 3. Baseline (zero-shot Groq) on the locked test split
 python scripts/baseline_groq.py --data data/labeled.csv
 
-# 4. Fine-tune + evaluate (use Colab T4 for speed; notebook/takemeter.ipynb)
+# 4. Fine-tune + evaluate (use Colab T4 for speed; the official starter notebook)
 python scripts/train.py --data data/labeled.csv --epochs 4
 
 # 5. Compare + write evaluation_results.json
@@ -182,10 +180,10 @@ python interface/app.py            # Gradio UI
 python interface/predict.py "LeBron is washed and it's not close"   # CLI
 ```
 
-**Colab path (recommended for training):** open
-[notebook/takemeter.ipynb](notebook/takemeter.ipynb), set runtime to T4 GPU, add
-`GROQ_API_KEY` to Secrets, run Sections 0→2→5→3→4→6, then download
-`evaluation_results.json` and `confusion_matrix.png` into `outputs/`.
+**Colab path (recommended for training):** open the **official TakeMeter starter
+notebook** (File → Save a copy in Drive), set runtime to T4 GPU, add `GROQ_API_KEY` to
+Secrets, fill in the label map + CSV upload + Groq prompt, run Sections 1→2→5→3→4→6, then
+download `evaluation_results.json` and `confusion_matrix.png` into `outputs/`.
 
 ## Demo video
 `FILL` — link to your 3–5 min walkthrough.
@@ -195,7 +193,6 @@ python interface/predict.py "LeBron is washed and it's not close"   # CLI
 planning.md                 design doc + decision rules
 data/                       sample_examples.csv (template), labeled.csv (yours)
 scripts/                    collector, helpers, train, baseline, compare
-notebook/takemeter.ipynb    self-contained Colab notebook
 interface/                  Gradio app + CLI (stretch)
 outputs/                    evaluation_results.json, confusion_matrix.png
 ```
