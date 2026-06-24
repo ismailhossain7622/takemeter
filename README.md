@@ -277,7 +277,7 @@ Secrets, fill in the label map + CSV upload + Groq prompt, run Sections 1→2→
 download `evaluation_results.json` and `confusion_matrix.png` into `outputs/`.
 
 ## Demo video
-`FILL` — link to your 3–5 min walkthrough.
+🎥 **3–5 min walkthrough:** https://youtu.be/g_QlZF9lcxI
 
 ## Repo layout
 ```
