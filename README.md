@@ -233,6 +233,65 @@ a more balanced proxy for this specific community's text.
 and is documented, but final labels in this dataset were assigned/reviewed by hand. No
 labels were accepted from an LLM without human review.)*
 
+## 10. Stretch features
+
+All four attempted. Analyses (2–4) are reproducible via
+[scripts/stretch_analysis.py](scripts/stretch_analysis.py) → `outputs/stretch_analysis.json`.
+
+### 10.1 Deployed interface ✅
+A working Gradio app ([interface/app.py](interface/app.py)) + CLI
+([interface/predict.py](interface/predict.py)), launched with `bash run_demo.sh`. It
+accepts a new r/nba post and displays the **predicted label + per-class confidence**
+(shown live in the demo video). Loads the saved model from `model/`.
+
+### 10.2 Error-pattern analysis ✅
+Beyond the individual misses, one direction dominates the error set: **`reaction → analysis`
+accounts for 9 of 15 errors (60%)**. Generalizable statement: *the model misclassifies a
+`reaction` post as `analysis` whenever the post name-drops teams, standings, or numbers* —
+even when those numbers are mentioned in passing rather than used to argue (e.g. "Celtics
+so far are 4th in strength of schedule. Minnesota is tied for 25th."). Evidence: the (true
+reaction, pred analysis) confusion cell = 9, while no other off-diagonal cell exceeds 3.
+The model keys on the *presence* of statistical vocabulary, not on whether a stat is
+load-bearing in an argument.
+
+### 10.3 Confidence calibration ⚠️ (weak)
+Binning the 32 test predictions by the model's max-softmax confidence:
+
+| confidence bin | n | accuracy | avg confidence |
+|---|---|---|---|
+| low (<50%) | 16 | 0.44 | 0.45 |
+| med (50–60%) | 9 | 0.67 | 0.55 |
+| high (>60%) | 7 | 0.57 | 0.64 |
+
+**Finding: the model is only weakly calibrated.** The encouraging part is the low bin —
+when the model is under 50% confident it's right only 44% of the time, so low confidence
+genuinely flags uncertainty. But it is **not monotonic at the top**: the >60% bin (0.57) is
+*less* accurate than the 50–60% bin (0.67), so a high confidence score is **not** a
+reliable guarantee of correctness. Caveat: with only 32 test examples (7 in the high bin)
+these estimates are noisy; the takeaway is "confidence is a soft hint, not a trustworthy
+probability."
+
+### 10.4 Inter-annotator reliability ⚠️ (disclosed LLM second annotator)
+A second, independent labeling of the 32 test comments was produced **blind** by an LLM
+(Groq `llama-3.3-70b-versatile`, zero-shot, given only the label definitions — it never saw
+my labels). Against my labels:
+
+- **Raw agreement: 16/32 = 50.0%**
+- **Cohen's κ = 0.26** (fair agreement)
+
+**Disagreement analysis:** disagreements concentrate on the LLM applying `hot_take` where I
+labeled `analysis` (6) or `reaction` (5) — i.e. the second annotator systematically reads
+claims as unsupported hot takes, the same bias seen in the baseline confusion matrix. This
+tells us two things: (1) the `analysis`/`hot_take`/`reaction` boundary is **genuinely
+subjective** — even a strong model agrees with me only at "fair" level, which sets a
+realistic ceiling on what any classifier can learn here; (2) my own labels lean toward
+crediting posts as `analysis`/`reaction` more than the LLM does.
+
+> **Honest disclosure:** the rubric envisions two *human* annotators. My second annotator is
+> an LLM, which is a weaker form of the check. The script accepts `--human_csv` so the same
+> κ can be recomputed if a second person labels the 32 examples — drop their labels in a CSV
+> with a `label` column and run `python scripts/stretch_analysis.py --human_csv <file>`.
+
 ---
 
 ## How to run
@@ -264,6 +323,9 @@ python scripts/compare.py
 # 6. (stretch) Interface — uses the saved model/ folder
 python interface/app.py            # Gradio UI
 python interface/predict.py "LeBron is washed and it's not close"   # CLI
+
+# 7. (stretch) Calibration + error-pattern + inter-annotator analyses
+python scripts/stretch_analysis.py
 ```
 
 > The results in this README were produced by the local pipeline above (Apple-Silicon

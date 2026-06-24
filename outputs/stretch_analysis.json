@@ -1,0 +1,43 @@
+{
+  "calibration": [
+    [
+      "low  (<50%)",
+      16,
+      0.44,
+      0.45
+    ],
+    [
+      "med  (50-60%)",
+      9,
+      0.67,
+      0.55
+    ],
+    [
+      "high (>60%)",
+      7,
+      0.57,
+      0.64
+    ]
+  ],
+  "calibration_monotonic": false,
+  "error_directions": {
+    "analysis -> hot_take": 3,
+    "reaction -> analysis": 9,
+    "hot_take -> analysis": 1,
+    "analysis -> reaction": 1,
+    "hot_take -> reaction": 1
+  },
+  "inter_annotator": {
+    "n": 32,
+    "agreement_pct": 50.0,
+    "kappa": 0.26,
+    "disagreements": {
+      "analysis / hot_take": 6,
+      "reaction / hot_take": 5,
+      "analysis / reaction": 3,
+      "reaction / analysis": 1,
+      "hot_take / reaction": 1
+    },
+    "source": "LLM (Groq zero-shot, disclosed)"
+  }
+}

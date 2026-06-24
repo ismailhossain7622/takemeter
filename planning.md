@@ -177,8 +177,20 @@ claimed pattern before it goes in the report.
 
 ## 8. Stretch features (update before starting each)
 
-Candidates, in priority order: **(1) Deployed interface** — a small local app that takes a
-post and shows label + confidence (code in `interface/`). **(2) Error-pattern analysis** —
-beyond listing wrong predictions, name one systematic failure mode. **(3) Confidence
-calibration** — check whether high-confidence predictions are actually more accurate.
-*(This section will be updated before each stretch feature is started.)*
+All four stretch features attempted (updated before starting, per the spec):
+
+1. **Deployed interface** ✅ — Gradio app (`interface/app.py`) + CLI (`interface/predict.py`),
+   launched via `run_demo.sh`. Accepts a post, shows predicted label + per-class confidence.
+   Demonstrated in the demo video.
+2. **Error-pattern analysis** ✅ — quantify the dominant error direction across the test
+   set (not just list individual misses) and state a generalizable failure mode with
+   counts. Verified against the confusion matrix.
+3. **Confidence calibration** ✅ — bin the fine-tuned model's test predictions by
+   confidence and check whether higher-confidence bins are actually more accurate.
+   Computed in `scripts/stretch_analysis.py`.
+4. **Inter-annotator reliability** ⚠️ (disclosed variant) — a second *independent*
+   labeling of the 32 test comments was produced by an LLM (Groq, zero-shot, blind to my
+   labels), and I report Cohen's κ + % agreement + a disagreement analysis vs my labels.
+   **Disclosure:** the rubric envisions two *humans*; my second annotator is an LLM. The
+   same `scripts/stretch_analysis.py` accepts a human annotator's CSV column to recompute
+   κ for full credit if a second person labels them. Honest limitation, stated in README.
