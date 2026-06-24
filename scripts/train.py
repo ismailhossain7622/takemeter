@@ -23,9 +23,13 @@ BASE_MODEL = "distilbert-base-uncased"
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", default="data/labeled.csv")
-    ap.add_argument("--epochs", type=int, default=4)
-    ap.add_argument("--lr", type=float, default=2e-5)
+    ap.add_argument("--epochs", type=int, default=10)
+    ap.add_argument("--lr", type=float, default=3e-5)
     ap.add_argument("--batch", type=int, default=16)
+    ap.add_argument("--class_weights", action="store_true", default=True,
+                    help="Weight the loss inversely to class frequency (fixes the "
+                         "minority class never being predicted).")
+    ap.add_argument("--no_class_weights", dest="class_weights", action="store_false")
     ap.add_argument("--maxlen", type=int, default=256)
     ap.add_argument("--model_out", default="model")
     ap.add_argument("--out", default="outputs/finetuned_results.json")
@@ -57,6 +61,26 @@ def main():
     model = AutoModelForSequenceClassification.from_pretrained(
         BASE_MODEL, num_labels=len(LABELS), id2label=ID2LABEL, label2id=LABEL2ID)
 
+    # ---- class weights (inverse frequency) to stop the minority class collapsing ----
+    weights = None
+    if args.class_weights:
+        from collections import Counter
+        counts = Counter(LABEL2ID[l] for l in splits["train"][1])
+        total = sum(counts.values())
+        weights = torch.tensor(
+            [total / (len(LABELS) * counts.get(i, 1)) for i in range(len(LABELS))],
+            dtype=torch.float)
+        print("Class weights:", {ID2LABEL[i]: round(float(w), 2)
+                                  for i, w in enumerate(weights)})
+
+    class WeightedTrainer(Trainer):
+        def compute_loss(self, model, inputs, return_outputs=False, **kw):
+            labels = inputs.pop("labels")
+            outputs = model(**inputs)
+            w = weights.to(outputs.logits.device) if weights is not None else None
+            loss = torch.nn.functional.cross_entropy(outputs.logits, labels, weight=w)
+            return (loss, outputs) if return_outputs else loss
+
     from sklearn.metrics import accuracy_score, f1_score
 
     def metrics(eval_pred):
@@ -78,9 +102,9 @@ def main():
         logging_steps=10,
         report_to="none",
     )
-    trainer = Trainer(model=model, args=targs,
-                      train_dataset=ds["train"], eval_dataset=ds["val"],
-                      compute_metrics=metrics)
+    trainer = WeightedTrainer(model=model, args=targs,
+                              train_dataset=ds["train"], eval_dataset=ds["val"],
+                              compute_metrics=metrics)
 
     print("\nFine-tuning ...")
     trainer.train()

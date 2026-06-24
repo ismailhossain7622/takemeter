@@ -1,0 +1,161 @@
+{
+  "comparison": {
+    "baseline": {
+      "model": "llama-3.3-70b-versatile",
+      "accuracy": 0.5,
+      "macro_f1": 0.44,
+      "per_class_f1": {
+        "analysis": 0.167,
+        "hot_take": 0.538,
+        "reaction": 0.615
+      }
+    },
+    "finetuned": {
+      "model": "distilbert-base-uncased",
+      "accuracy": 0.53125,
+      "macro_f1": 0.548,
+      "per_class_f1": {
+        "analysis": 0.462,
+        "hot_take": 0.706,
+        "reaction": 0.476
+      },
+      "hyperparams": {
+        "epochs": 10,
+        "lr": 3e-05,
+        "batch": 16,
+        "max_len": 256
+      }
+    }
+  },
+  "labels": [
+    "analysis",
+    "hot_take",
+    "reaction"
+  ],
+  "finetuned_confusion_matrix": [
+    [
+      6,
+      3,
+      1
+    ],
+    [
+      1,
+      6,
+      1
+    ],
+    [
+      9,
+      0,
+      5
+    ]
+  ],
+  "baseline_confusion_matrix": [
+    [
+      1,
+      6,
+      3
+    ],
+    [
+      0,
+      7,
+      1
+    ],
+    [
+      1,
+      5,
+      8
+    ]
+  ],
+  "finetuned_wrong_predictions": [
+    {
+      "text": "In 2025 shutting down stars and forcing role players to step up is the norm.",
+      "true": "analysis",
+      "pred": "hot_take",
+      "confidence": 0.472
+    },
+    {
+      "text": "Tatum isn\u2019t playing all season so that\u2019s a non factor",
+      "true": "reaction",
+      "pred": "analysis",
+      "confidence": 0.513
+    },
+    {
+      "text": "Rockets getting back at the Nuggets but dropping 3 spots is rough.",
+      "true": "reaction",
+      "pred": "analysis",
+      "confidence": 0.478
+    },
+    {
+      "text": "Pistons beat the hornets and are only at 4? smh",
+      "true": "reaction",
+      "pred": "analysis",
+      "confidence": 0.529
+    },
+    {
+      "text": "Whoever makes these power rankings dosnt like the wolves we were 3 games ahead of the suns last list and we were still below them",
+      "true": "reaction",
+      "pred": "analysis",
+      "confidence": 0.639
+    },
+    {
+      "text": "I wouldn\u2019t be mad to see the Spurs slotted in at #3 and move the others down.",
+      "true": "reaction",
+      "pred": "analysis",
+      "confidence": 0.674
+    },
+    {
+      "text": "Luka actually had much better stats in the losses that series which is weird",
+      "true": "analysis",
+      "pred": "hot_take",
+      "confidence": 0.431
+    },
+    {
+      "text": "Celtics are the most impressive on this list , suns also but Boston was basically expected to be in a tank year.",
+      "true": "reaction",
+      "pred": "analysis",
+      "confidence": 0.651
+    },
+    {
+      "text": "The only one I could feasibly see being broken is 30 assists (Maybe Luka?) But the others don't feel likely",
+      "true": "hot_take",
+      "pred": "analysis",
+      "confidence": 0.446
+    },
+    {
+      "text": "Stacey King and Neil Funk commentating the D Rose MVP season will always be peak basketball happiness for me.",
+      "true": "reaction",
+      "pred": "analysis",
+      "confidence": 0.484
+    },
+    {
+      "text": "Okc Knicks Spurs Nuggets Pistons",
+      "true": "reaction",
+      "pred": "analysis",
+      "confidence": 0.474
+    },
+    {
+      "text": "whispers: he should be number one ( \u0361\u00b0 \u035c\u0296\u251c\u252c\u2534\u252c\u2534 |",
+      "true": "analysis",
+      "pred": "reaction",
+      "confidence": 0.481
+    },
+    {
+      "text": "Celtics so far are 4th in strength of schedule. Minnesota is tied for 25th.",
+      "true": "reaction",
+      "pred": "analysis",
+      "confidence": 0.548
+    },
+    {
+      "text": "AC Green 1,192 will never be broken. It\u2019s the most absurd record on there",
+      "true": "hot_take",
+      "pred": "reaction",
+      "confidence": 0.461
+    },
+    {
+      "text": "Think they are ranked #2 due to the injuries, believing they'll stay on course or be better after they are back.",
+      "true": "analysis",
+      "pred": "hot_take",
+      "confidence": 0.41
+    }
+  ]
+}

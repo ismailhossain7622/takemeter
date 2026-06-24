@@ -6,3 +6,4 @@ __pycache__/
 model/
 results/
 *.DS_Store
+.groq_key

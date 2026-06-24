@@ -1,0 +1,20 @@
+{
+  "_note": "V1 run, 3 epochs (starter default). Model COLLAPSED: never predicted hot_take, lost to baseline. Kept as evidence for the eval report before retraining with more epochs.",
+  "baseline_accuracy": 0.6562,
+  "finetuned_accuracy": 0.4375,
+  "improvement": -0.2188,
+  "test_set_size": 32,
+  "label_map": {
+    "analysis": 0,
+    "hot_take": 1,
+    "reaction": 2
+  },
+  "model": "distilbert-base-uncased",
+  "confusion_matrix_finetuned": [
+    [3, 0, 7],
+    [1, 0, 7],
+    [3, 0, 11]
+  ],
+  "confusion_matrix_rows": "true labels [analysis, hot_take, reaction]",
+  "confusion_matrix_cols": "predicted labels [analysis, hot_take, reaction]"
+}
